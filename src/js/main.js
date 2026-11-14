@@ -950,6 +950,20 @@ function formatActivityError(error) {
 
 
 const CREDENTIAL_DB = {
+    "award-bah": {
+        name: "ISRO_BAH_2026.pdf",
+        type: "PDF Document (application/pdf)",
+        size: "1.10 MB",
+        date: "Aug 2026",
+        issuer: "ISRO · Hack2skill · National Space Day",
+        title: "Certificate of Participation — Bharatiya Antariksh Hackathon 2026",
+        description: "Participated in the prestigious <strong>Bharatiya Antariksh Hackathon 2026</strong>, a flagship national space hackathon organized by the <strong>Indian Space Research Organisation (ISRO)</strong> and <strong>Hack2skill</strong> to celebrate National Space Day. Collaborated on engineering space-tech and geospatial software solutions tackling mission challenges.",
+        link: "https://certificate.hack2skill.com/verify/2026H2S06BAH-P27036",
+        previewLink: "https://drive.google.com/file/d/1uMQK_LgnQK4Fpab_RKZFCM4y50u6dyh9/view?usp=sharing",
+        icon: "far fa-file-pdf file-icon-pdf",
+        category: "Awards_and_CTFs",
+        credibilityBadges: ["ISRO", "HACK2SKILL", "NATIONAL SPACE DAY", "SPACE TECH"]
+    },
     "award-biothon": {
         name: "BIOTHON_2026.dossier",
         type: "Classified Mission Dossier",
@@ -969,11 +983,11 @@ const CREDENTIAL_DB = {
         // the renderer reads them directly; nothing is hardcoded in functions.
         isDossier:       true,
         childFileIds:    ["award-biothon-shlok", "award-biothon-team"],
-        dossierTag:      "CLASSIFIED \u00b7 BIOTHON 2026 \u00b7 NATIONAL FINALIST",
-        dossierIcon:     "\ud83e\uddec",
+        dossierTag:      "CLASSIFIED · BIOTHON 2026 · NATIONAL FINALIST",
+        dossierIcon:     "fas fa-dna",
         dossierHeadline: "BIOTHON",
         dossierYear:     "2026",
-        dossierSubtitle: "National Level Bio-Hackathon \u00b7 Grand Finale \u00b7 July 22, 2026",
+        dossierSubtitle: "National Level Bio-Hackathon · Grand Finale · July 22, 2026",
 
         // Endorsement strip pills: { icon, label, highlight? }
         endorsements: [
@@ -1057,7 +1071,7 @@ const CREDENTIAL_DB = {
         isDossier:       true,
         childFileIds:    ["award-cyberthon-shlok", "award-cyberthon-team"],
         dossierTag:      "CLASSIFIED · CYBERTHON 2026 · 1ST PRIZE WINNER",
-        dossierIcon:     "🛡️",
+        dossierIcon:     "fas fa-shield-alt",
         dossierHeadline: "CYBERTHON",
         dossierYear:     "2026",
         dossierSubtitle: "MSU Baroda Cybersecurity Hackathon · 1st Place Champion · Feb 2026",
@@ -1433,30 +1447,44 @@ function generateCertMockup(fileId, fileData) {
         const slides      = fileData.slides;
         const endorses    = fileData.endorsements || [];
         const tag         = fileData.dossierTag      || fileData.title.toUpperCase();
-        const icon        = fileData.dossierIcon     || '🏆';
+        const iconClass   = fileData.dossierIcon     || 'fas fa-trophy';
         const headline    = fileData.dossierHeadline || fileData.title;
         const year        = fileData.dossierYear     || fileData.date;
         const subtitle    = fileData.dossierSubtitle || fileData.issuer;
 
-        // Build endorsement strip HTML
+        // Build endorsement strip HTML (to be placed at bottom footer)
         const endorseHTML = endorses.map(e => `
             <span class="dossier-endorse-badge${e.highlight ? ' highlight' : ''}">
                 <i class="${e.icon}"></i> ${e.label}
             </span>`).join('');
 
+        // Build top interactive switcher tabs HTML
+        const tabsHTML = slides.map((s, i) => `
+            <button class="dossier-tab-pill${i === 0 ? ' active' : ''}" id="dossierDot${i}"
+                onclick="dossierGoTo(${i})" aria-label="${s.dotLabel || s.labelText}">
+                <i class="${s.labelIcon || 'fas fa-certificate'}"></i>
+                <span>${s.dotLabel || s.labelText}</span>
+            </button>`).join('');
+
         // Build slides HTML
         const slidesHTML = slides.map((s, i) => `
             <div class="dossier-slide" id="dossierSlide${i}"${i > 0 ? ' style="display:none;"' : ''}>
                 <div class="dossier-cert-frame" onclick="${s.targetFileId ? `switchIdeTab('${s.targetFileId}')` : `window.open('${s.link}','_blank')`}" title="Click to view tab detail">
-                    <div class="dossier-cert-label ${s.labelClass || ''}">
-                        <i class="${s.labelIcon || 'fas fa-certificate'}"></i> ${s.labelText}
+                    <div class="cert-loader-skeleton">
+                        <div class="cyber-scan-laser"></div>
+                        <div class="cyber-spinner-ring"></div>
+                        <div class="cyber-loader-status">
+                            <span class="cyber-loader-main"><i class="fas fa-shield-alt"></i> DECRYPTING DOSSIER ASSET...</span>
+                            <span class="cyber-loader-sub">[ STREAMING CLASSIFIED ACCREDITATION ]</span>
+                        </div>
                     </div>
                     <img
-                        src="https://lh3.googleusercontent.com/d/${s.driveId}=w1200"
+                        src="https://lh3.googleusercontent.com/d/${s.driveId}=w2048"
                         referrerpolicy="no-referrer"
                         class="dossier-cert-img"
                         alt="${s.labelText}"
-                        onerror="this.style.opacity='0.15'"
+                        onload="this.previousElementSibling.style.opacity='0'; setTimeout(() => this.previousElementSibling.style.display='none', 300);"
+                        onerror="this.style.opacity='0.15'; this.previousElementSibling.style.display='none';"
                     />
                     <div class="dossier-cert-overlay">
                         <i class="fas ${s.targetFileId ? 'fa-folder-open' : 'fa-external-link-alt'}"></i>
@@ -1465,13 +1493,6 @@ function generateCertMockup(fileId, fileData) {
                 </div>
                 <div class="dossier-cert-caption">${s.caption || ''}</div>
             </div>`).join('');
-
-        // Build nav dots HTML
-        const dotsHTML = slides.map((s, i) => `
-            <button class="dossier-dot${i === 0 ? ' active' : ''}" id="dossierDot${i}"
-                onclick="dossierGoTo(${i})" aria-label="${s.dotLabel || s.labelText}">
-                <span class="dot-label">${s.dotLabel || `Slide ${i + 1}`}</span>
-            </button>`).join('');
 
         // Update the live slide count so the carousel wraps correctly
         _dossierTotal = slides.length;
@@ -1486,29 +1507,26 @@ function generateCertMockup(fileId, fileData) {
                         ${tag}
                     </div>
                     <div class="dossier-title-row">
-                        <span class="dossier-icon-trophy">${icon}</span>
+                        <i class="${iconClass} dossier-icon-trophy"></i>
                         <h2 class="dossier-headline">${headline} <span class="dossier-year">${year}</span></h2>
                     </div>
                     <p class="dossier-sub">${subtitle}</p>
-                </div>
 
-                ${endorseHTML ? `<div class="dossier-endorsement-strip">${endorseHTML}</div>` : ''}
+                    <!-- Top Interactive Tab Switcher -->
+                    <div class="dossier-top-tabs">
+                        ${tabsHTML}
+                    </div>
+                </div>
 
                 <div class="dossier-carousel" id="dossierCarousel">
                     ${slidesHTML}
                 </div>
 
-                <div class="dossier-nav">
-                    <button class="dossier-nav-btn prev" id="dossierPrev" onclick="dossierNavigate(-1)" aria-label="Previous certificate">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <div class="dossier-nav-dots">
-                        ${dotsHTML}
-                    </div>
-                    <button class="dossier-nav-btn next" id="dossierNext" onclick="dossierNavigate(1)" aria-label="Next certificate">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
+                <!-- Prestige Endorsement Badges at Bottom -->
+                ${endorseHTML ? `
+                <div class="dossier-footer-section">
+                    <div class="dossier-endorsement-strip">${endorseHTML}</div>
+                </div>` : ''}
 
                 <div class="dossier-footer-seal">
                     <i class="fas fa-shield-alt"></i>
@@ -1528,7 +1546,15 @@ function generateCertMockup(fileId, fileData) {
         const overlayText = isOfficialRedirect ? 'Verify Credential Official Link' : 'Open Original in Google Drive';
         return `
             <div class="viewer-img-container" onclick="window.open('${redirectUrl}', '_blank')" title="Click to verify credential">
-                <img src="https://lh3.googleusercontent.com/d/${driveId}=w1000" referrerpolicy="no-referrer" class="cert-real-img" alt="${fileData.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="cert-loader-skeleton">
+                    <div class="cyber-scan-laser"></div>
+                    <div class="cyber-spinner-ring"></div>
+                    <div class="cyber-loader-status">
+                        <span class="cyber-loader-main"><i class="fas fa-shield-alt"></i> DECRYPTING ASSET...</span>
+                        <span class="cyber-loader-sub">[ STREAMING SECURE FILE FROM VAULT ]</span>
+                    </div>
+                </div>
+                <img src="https://lh3.googleusercontent.com/d/${driveId}=w2048" referrerpolicy="no-referrer" class="cert-real-img" alt="${fileData.title}" onload="this.previousElementSibling.style.opacity='0'; setTimeout(() => this.previousElementSibling.style.display='none', 300);" onerror="this.style.display='none'; this.previousElementSibling.style.display='none'; this.nextElementSibling.style.display='flex';">
                 <div class="cert-fallback-card" style="display:none;">
                     ${generateCSSMockupHTML(isAward, fileData)}
                 </div>
@@ -1628,8 +1654,22 @@ function generateCSSMockupHTML(isAward, fileData) {
 // ══════════════════════════════════════════════════════════════════════════
 let openTabs = [];
 let currentActiveFileId = 'award-biothon';
-
 let ctxTargetFileId = null;
+
+// Helper to determine dossier family grouping for tabs
+function getTabFamily(fileId) {
+    if (!fileId) return null;
+    if (fileId.startsWith('award-biothon')) {
+        return { id: 'biothon', name: 'BIOTHON 2026', color: '#00ff8c', rgb: '0, 255, 140' };
+    }
+    if (fileId.startsWith('award-cyberthon')) {
+        return { id: 'cyberthon', name: 'CYBERTHON 2026', color: '#a78bfa', rgb: '167, 139, 250' };
+    }
+    if (fileId === 'award-bah') {
+        return { id: 'isro', name: 'ISRO BAH', color: '#38bdf8', rgb: '56, 189, 248' };
+    }
+    return null;
+}
 
 function renderIdeTabs() {
     const tabRow = document.getElementById('ideTabRow');
@@ -1640,14 +1680,28 @@ function renderIdeTabs() {
         return;
     }
 
+    // Count open tabs per family to only show grouping if 2+ are open
+    const familyCounts = {};
+    openTabs.forEach(id => {
+        const fam = getTabFamily(id);
+        if (fam) {
+            familyCounts[fam.id] = (familyCounts[fam.id] || 0) + 1;
+        }
+    });
+
+    const activeFam = getTabFamily(currentActiveFileId);
+
     const tabsHtml = openTabs.map(id => {
         const file = CREDENTIAL_DB[id];
         if (!file) return '';
         const isActive = id === currentActiveFileId;
+        const fam = getTabFamily(id);
+        const hasFamilyGroup = fam && familyCounts[fam.id] > 1;
+        const isSiblingOfActive = activeFam && fam && activeFam.id === fam.id && !isActive;
         
         let iconHtml = '';
         if (file.isDossier) {
-            const folderColor = file.dossierColor || '#a78bfa';
+            const folderColor = file.dossierColor || (fam ? fam.color : '#a78bfa');
             iconHtml = `<i class="fas fa-folder-open" style="color:${folderColor};"></i>`;
         } else if (file.name.endsWith('.jpg') || file.name.endsWith('.png')) {
             iconHtml = '<i class="far fa-image file-icon-jpg"></i>';
@@ -1656,8 +1710,12 @@ function renderIdeTabs() {
         }
 
         const activeClass = isActive ? ' active' : '';
+        const groupClass = hasFamilyGroup ? ` tab-in-group tab-group-${fam.id}${isSiblingOfActive ? ' tab-sibling-active' : ''}` : '';
+        const famStyles = fam ? `style="--fam-color:${fam.color};--fam-rgb:${fam.rgb};"` : '';
+
         return `
-            <div class="editor-tab${activeClass}" id="tab-${id}" onclick="switchIdeTab('${id}')" onauxclick="if(event.button===1){event.preventDefault();closeIdeTab(event, '${id}');}" oncontextmenu="openTabContextMenu(event, '${id}')" title="${file.title}">
+            <div class="editor-tab${activeClass}${groupClass}" id="tab-${id}" ${famStyles} onclick="switchIdeTab('${id}')" onauxclick="if(event.button===1){event.preventDefault();closeIdeTab(event, '${id}');}" oncontextmenu="openTabContextMenu(event, '${id}')" title="${file.title}">
+                ${hasFamilyGroup ? `<span class="tab-group-pip" title="Grouped with ${fam.name}"></span>` : ''}
                 ${iconHtml}
                 <span>${file.name}</span>
                 <span class="tab-close-btn" onclick="closeIdeTab(event, '${id}')">&times;</span>
@@ -1686,7 +1744,7 @@ function renderIdeTabs() {
                     overwrite: "auto"
                 });
             } else {
-                activeTabEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                tabRow.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
             }
         }
     }, 40);
@@ -1836,7 +1894,7 @@ function resetIdeEmptyState() {
     }
 }
 
-function openFileInIde(fileId) {
+function openFileInIde(fileId, options = {}) {
     const fileData = CREDENTIAL_DB[fileId];
     if (!fileData) return;
 
@@ -1980,7 +2038,7 @@ function openFileInIde(fileId) {
         }
     }
 
-    if (window.innerWidth < 992) {
+    if (!options.isInitialLoad && window.innerWidth < 992) {
         const editor = document.querySelector('.ide-editor');
         if (editor) {
             editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1988,9 +2046,9 @@ function openFileInIde(fileId) {
     }
 }
 
-function selectIdeFile(element) {
+function selectIdeFile(element, options = {}) {
     const fileId = element.getAttribute('data-id');
-    openFileInIde(fileId);
+    openFileInIde(fileId, options);
 }
 
 function switchIdeTab(fileId) {
@@ -2106,38 +2164,25 @@ function resetSkillInspector() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    if (!window.location.hash && 'scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+    }
+
     initLenisSmoothScroll();
 
     const defaultFile = document.querySelector('.tree-file.active') || document.querySelector('.tree-file');
     if (defaultFile) {
-        selectIdeFile(defaultFile);
+        selectIdeFile(defaultFile, { isInitialLoad: true });
     }
 
     const tabRow = document.getElementById('ideTabRow');
     if (tabRow) {
-        let tabScrollPos = tabRow.scrollLeft;
-
         tabRow.addEventListener('wheel', (evt) => {
-            const delta = evt.deltaX !== 0 ? evt.deltaX : evt.deltaY;
-            if (delta !== 0) {
+            // Map standard vertical mouse wheeling into natural horizontal translation
+            if (evt.deltaY !== 0 && evt.deltaX === 0) {
                 evt.preventDefault();
-                tabScrollPos += delta * 1.35;
-                const maxScroll = tabRow.scrollWidth - tabRow.clientWidth;
-                tabScrollPos = Math.max(0, Math.min(tabScrollPos, maxScroll));
-
-                if (window.gsap) {
-                    gsap.to(tabRow, {
-                        scrollLeft: tabScrollPos,
-                        duration: 0.4,
-                        ease: "power2.out",
-                        overwrite: "auto"
-                    });
-                } else {
-                    tabRow.scrollBy({
-                        left: delta * 1.5,
-                        behavior: 'smooth'
-                    });
-                }
+                tabRow.scrollLeft += evt.deltaY;
             }
         }, { passive: false });
     }
@@ -2170,6 +2215,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    // Auto-dismiss mobile notice after 7 seconds
+    setTimeout(() => {
+        dismissMobileNotice();
+    }, 7000);
 });
+
+function dismissMobileNotice() {
+    const el = document.getElementById('mobileNotice');
+    if (el) {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(10px)';
+        setTimeout(() => el.remove(), 200);
+    }
+}
 
 
