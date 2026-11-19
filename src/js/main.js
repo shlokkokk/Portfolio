@@ -950,6 +950,20 @@ function formatActivityError(error) {
 
 
 const CREDENTIAL_DB = {
+    "award-dsoc": {
+        name: "DSOC_PRAXIS_Winner.pdf",
+        type: "PDF Document (application/pdf)",
+        size: "1.25 MB",
+        date: "Nov 2026",
+        issuer: "Devpost · DSOC",
+        title: "Distinguished Participant — DSOC : Summer Edition",
+        description: "Awarded <strong>Distinguished Participant Recognition</strong> at <strong>DSOC : Summer Edition</strong>, a global hackathon hosted on <strong>Devpost</strong>. Built and submitted <strong>PRAXIS — AI-Native Financial Literacy Simulator</strong>, recognized for innovative multi-agent AI council architecture, financial twin simulations, and immersive Three.js interactive visualizer.",
+        link: "https://drive.google.com/file/d/1y9oaDOc0zlU5yK_VClvnUfKvh8DOB_Q7/view?usp=sharing",
+        previewLink: "https://drive.google.com/file/d/1L9aMAV-9_3-bIsBgsK6IXfZHsu2oakJF/view?usp=sharing",
+        icon: "far fa-file-pdf file-icon-pdf",
+        category: "Awards_and_CTFs",
+        credibilityBadges: ["DEVPOST WINNER", "DSOC 2026", "PRAXIS", "AI SIMULATOR"]
+    },
     "award-bah": {
         name: "ISRO_BAH_2026.pdf",
         type: "PDF Document (application/pdf)",
@@ -1621,6 +1635,9 @@ function generateCSSMockupHTML(isAward, fileData) {
     } else if (fileData.issuer.includes('Udemy')) {
         brandClass = 'brand-udemy';
         brandHeader = 'UDEMY MASTERCLASS ACCOMPLISHMENT';
+    } else if (fileData.issuer.includes('Devpost')) {
+        brandClass = 'brand-devpost';
+        brandHeader = 'DEVPOST COMPETITION RECOGNITION';
     }
     
     return `

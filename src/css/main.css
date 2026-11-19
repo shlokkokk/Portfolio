@@ -1937,6 +1937,21 @@ h2::after {
     color: #a435f0;
 }
 
+.cert-mockup-card.brand-devpost {
+    border-color: rgba(0, 180, 216, 0.35);
+}
+.cert-mockup-card.brand-devpost::before {
+    border-color: rgba(0, 180, 216, 0.15);
+}
+.cert-mockup-card.brand-devpost .mock-badge {
+    color: #00b4d8;
+    background: rgba(0, 180, 216, 0.06);
+    border-color: rgba(0, 180, 216, 0.2);
+}
+.cert-mockup-card.brand-devpost .mock-body-subtitle {
+    color: #00b4d8;
+}
+
 .cert-mockup-card {
     width: 92%;
     height: 92%;
