@@ -1952,6 +1952,21 @@ h2::after {
     color: #00b4d8;
 }
 
+.cert-mockup-card.brand-kaggle {
+    border-color: rgba(32, 190, 255, 0.35);
+}
+.cert-mockup-card.brand-kaggle::before {
+    border-color: rgba(32, 190, 255, 0.15);
+}
+.cert-mockup-card.brand-kaggle .mock-badge {
+    color: #20beff;
+    background: rgba(32, 190, 255, 0.06);
+    border-color: rgba(32, 190, 255, 0.2);
+}
+.cert-mockup-card.brand-kaggle .mock-body-subtitle {
+    color: #20beff;
+}
+
 .cert-mockup-card {
     width: 92%;
     height: 92%;

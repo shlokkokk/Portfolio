@@ -1250,6 +1250,20 @@ const CREDENTIAL_DB = {
         icon: "far fa-image file-icon-jpg",
         category: "Professional_Certs"
     },
+    "cert-kaggle": {
+        name: "Kaggle_Intro_to_Machine_Learning.pdf",
+        type: "PDF Document (application/pdf)",
+        size: "1.04 MB",
+        date: "Nov 2026",
+        issuer: "Kaggle",
+        title: "Intro to Machine Learning",
+        description: "Certified by <strong>Kaggle</strong> for completing the core Machine Learning curriculum. Covered exploratory data analysis (EDA), Decision Tree modeling, out-of-sample model validation (train-test split), overfitting/underfitting optimization with tree depth tuning, and ensemble modeling with Random Forests. Built and submitted competitive models to the Housing Prices Competition, scoring <strong>17860.00</strong> on the live global leaderboard.",
+        link: "https://drive.google.com/file/d/1i5RkCxRk-YZ8Tie263CYk2pdlTBdwaE2/view?usp=sharing",
+        previewLink: "https://drive.google.com/file/d/1i5RkCxRk-YZ8Tie263CYk2pdlTBdwaE2/view?usp=sharing",
+        icon: "far fa-file-pdf file-icon-pdf",
+        category: "Professional_Certs",
+        credibilityBadges: ["KAGGLE CERTIFIED", "MACHINE LEARNING", "RANDOM FORESTS", "SCIKIT-LEARN"]
+    },
     "cert-cllmse": {
         name: "RedTeam_CLLMSE.pdf",
         type: "PDF Document (application/pdf)",
@@ -1638,6 +1652,9 @@ function generateCSSMockupHTML(isAward, fileData) {
     } else if (fileData.issuer.includes('Devpost')) {
         brandClass = 'brand-devpost';
         brandHeader = 'DEVPOST COMPETITION RECOGNITION';
+    } else if (fileData.issuer.includes('Kaggle')) {
+        brandClass = 'brand-kaggle';
+        brandHeader = 'KAGGLE LEARN MACHINE LEARNING CERTIFICATION';
     }
     
     return `
