@@ -546,6 +546,19 @@
     font-weight: 600;
 }
 
+.pdossier-points li a {
+    color: #00D9FF;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.pdossier-points li a:hover {
+    color: #00FF8C;
+    opacity: 0.9;
+}
+
 .pdossier-links {
     display: flex;
     gap: 1rem;
