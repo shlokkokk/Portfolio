@@ -559,6 +559,181 @@
     opacity: 0.9;
 }
 
+.pdossier-live-box {
+    margin: 0 0 1.5rem 0;
+    padding: clamp(0.85rem, 2vw, 1.15rem);
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.015) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.pdossier-live-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pdossier-live-label {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    color: #94a3b8;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pdossier-live-label::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+}
+
+.pdossier-live-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.pdossier-metric-pill {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    color: #bae6fd;
+    white-space: nowrap;
+}
+
+.pdossier-pr-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: min(34vh, 19rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.pdossier-pr-list::-webkit-scrollbar {
+    width: 0.3rem;
+}
+
+.pdossier-pr-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.pdossier-pr-list::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+}
+
+.pdossier-pr-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+    padding: 0.6rem 0.35rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    font-size: clamp(0.82rem, 1.5vw, 0.9rem);
+    line-height: 1.45;
+    color: #cbd5e1;
+    border-radius: 6px;
+    transition: background-color 0.15s ease;
+}
+
+.pdossier-pr-item:last-child {
+    border-bottom: none;
+}
+
+.pdossier-pr-item:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.pdossier-pr-num {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    min-width: 3.4em;
+    color: #6ee7b7;
+    padding-top: 0.1rem;
+}
+
+.pdossier-pr-item a {
+    color: #cbd5e1;
+    text-decoration: none;
+    min-width: 0;
+    word-break: break-word;
+    transition: color 0.15s ease;
+}
+
+.pdossier-pr-item a:hover {
+    color: #f8fafc;
+    text-decoration: underline;
+    text-underline-color: rgba(56, 189, 248, 0.5);
+    text-underline-offset: 3px;
+}
+
+.pdossier-pr-state {
+    font-family: var(--font-display);
+    font-size: 0.67rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 0.16rem 0.5rem;
+    min-width: 4.8em;
+    text-align: center;
+    border-radius: 999px;
+    text-transform: uppercase;
+    margin-top: 0.05rem;
+}
+
+.pdossier-pr-state.is-merged {
+    background: rgba(168, 85, 247, 0.13);
+    color: #d8b4fe;
+    border: 1px solid rgba(168, 85, 247, 0.28);
+}
+
+.pdossier-pr-state.is-closed {
+    background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.pdossier-pr-state.is-open {
+    background: rgba(16, 185, 129, 0.13);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+@media (max-width: 540px) {
+    .pdossier-pr-item {
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.35rem 0.6rem;
+    }
+
+    .pdossier-pr-state {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 0.1rem;
+    }
+}
+
 .pdossier-links {
     display: flex;
     gap: 1rem;

@@ -190,12 +190,30 @@ function openDossier(card) {
         html += '<ul class="pdossier-points">' + pointsEl.innerHTML + '</ul>';
     }
 
+    const githubRepo = card.dataset.githubRepo;
+    const githubAuthor = card.dataset.githubAuthor;
+    if (githubRepo && githubAuthor) {
+        html += `<div class="pdossier-live-box" id="dossierLiveBox">
+            <div class="pdossier-live-header">
+                <span class="pdossier-live-label">// Live Upstream PRs &amp; Rank</span>
+                <div class="pdossier-live-metrics" id="dossierLiveMetrics">
+                    <span class="pdossier-metric-pill">Syncing GitHub...</span>
+                </div>
+            </div>
+            <ul class="pdossier-pr-list" id="dossierPrList"></ul>
+        </div>`;
+    }
+
     if (linksEl) {
         html += '<div class="pdossier-links">' + linksEl.innerHTML + '</div>';
     }
 
     body.innerHTML = html;
     pathEl.textContent = path;
+
+    if (githubRepo && githubAuthor) {
+        loadLiveRepoContributions(githubRepo, githubAuthor);
+    }
 
     // Reset scroll position to top for the new modal
     body.scrollTop = 0;
@@ -296,9 +314,123 @@ const FALLBACK_GITHUB_CARDS = [
 ];
 
 onDOMReady(() => {
+    initAboutLiveStats();
     initGithubPulse();
     initActiveSectionTracking();
 });
+
+const GH_CACHE_TTL_MS = 15 * 60 * 1000;
+
+function getCachedJson(key) {
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || Date.now() - parsed.ts > GH_CACHE_TTL_MS) return null;
+        return parsed.data;
+    } catch {
+        return null;
+    }
+}
+
+function setCachedJson(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+    } catch {
+        // Ignore storage quota errors
+    }
+}
+
+async function fetchGitHubJsonCached(path) {
+    const cacheKey = `gh_cache:${path}`;
+    const cached = getCachedJson(cacheKey);
+    if (cached) return cached;
+    const data = await fetchGitHubJson(path);
+    setCachedJson(cacheKey, data);
+    return data;
+}
+
+async function initAboutLiveStats() {
+    const projectsEl = document.getElementById('statProjects');
+    const prsEl = document.getElementById('statUpstreamPRs');
+
+    if (projectsEl) {
+        const cardCount = document.querySelectorAll('#projects .pcard').length;
+        if (cardCount > 0) {
+            projectsEl.textContent = `${cardCount}+`;
+        }
+    }
+
+    try {
+        const [prSearch, userRepos] = await Promise.allSettled([
+            fetchGitHubJsonCached(`/search/issues?q=type:pr+author:${GITHUB_USERNAME}+-user:${GITHUB_USERNAME}&per_page=1`),
+            fetchGitHubJsonCached(`/users/${GITHUB_USERNAME}`)
+        ]);
+
+        if (prsEl && prSearch.status === 'fulfilled' && typeof prSearch.value?.total_count === 'number') {
+            prsEl.textContent = `${prSearch.value.total_count}+`;
+        }
+
+        if (projectsEl && userRepos.status === 'fulfilled' && typeof userRepos.value?.public_repos === 'number') {
+            const cardCount = document.querySelectorAll('#projects .pcard').length;
+            const bestCount = Math.max(cardCount, userRepos.value.public_repos);
+            projectsEl.textContent = `${bestCount}+`;
+        }
+    } catch {
+        // Keep static fallback values on offline/rate-limit
+    }
+}
+
+async function loadLiveRepoContributions(repo, author) {
+    const metricsEl = document.getElementById('dossierLiveMetrics');
+    const listEl = document.getElementById('dossierPrList');
+    if (!metricsEl || !listEl) return;
+
+    try {
+        const [prData, contributorsData] = await Promise.allSettled([
+            fetchGitHubJsonCached(`/search/issues?q=repo:${repo}+type:pr+author:${author}&sort=created&order=desc&per_page=12`),
+            fetchGitHubJsonCached(`/repos/${repo}/contributors?per_page=30`)
+        ]);
+
+        // Re-check modal is still open
+        if (!document.getElementById('dossierLiveMetrics')) return;
+
+        const pills = [];
+        if (prData.status === 'fulfilled' && typeof prData.value?.total_count === 'number') {
+            pills.push(`<span class="pdossier-metric-pill">${prData.value.total_count} Upstream PRs</span>`);
+        }
+
+        if (contributorsData.status === 'fulfilled' && Array.isArray(contributorsData.value)) {
+            const idx = contributorsData.value.findIndex(c => c.login?.toLowerCase() === author.toLowerCase());
+            if (idx !== -1) {
+                const rank = idx + 1;
+                const commits = contributorsData.value[idx].contributions;
+                pills.push(`<span class="pdossier-metric-pill">#${rank} Contributor (${commits} commits)</span>`);
+            }
+        }
+
+        metricsEl.innerHTML = pills.length ? pills.join('') : `<span class="pdossier-metric-pill">Live GitHub Feed</span>`;
+
+        if (prData.status === 'fulfilled' && Array.isArray(prData.value?.items) && prData.value.items.length > 0) {
+            listEl.innerHTML = prData.value.items.map(pr => {
+                const isMerged = Boolean(pr.pull_request?.merged_at);
+                const stateLabel = isMerged ? 'merged' : (pr.state || 'open');
+                const stateClass = isMerged ? 'is-merged' : (stateLabel === 'open' ? 'is-open' : 'is-closed');
+                return `<li class="pdossier-pr-item">
+                    <span class="pdossier-pr-num">#${pr.number}</span>
+                    <a href="${escapeHtml(pr.html_url)}" target="_blank" rel="noopener">${escapeHtml(pr.title)}</a>
+                    <span class="pdossier-pr-state ${stateClass}">${escapeHtml(stateLabel)}</span>
+                </li>`;
+            }).join('');
+        } else {
+            listEl.innerHTML = `<li class="pdossier-pr-item"><span>View full PR history on GitHub using the link below.</span></li>`;
+        }
+    } catch {
+        if (metricsEl) {
+            metricsEl.innerHTML = `<span class="pdossier-metric-pill">GitHub Offline — Showing Summary</span>`;
+        }
+    }
+}
 
 function initActiveSectionTracking() {
     const sections = ['about', 'skills', 'experience', 'education', 'certifications', 'projects', 'blog', 'contact'];
